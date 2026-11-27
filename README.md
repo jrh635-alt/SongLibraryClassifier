@@ -23,6 +23,25 @@ The script reads `combined_music_library.csv`, searches the public iTunes Search
 
 The generator creates resumable intermediate vectors and attempt logs inside `embeddings/` while it runs. Those files are ignored by Git; the submitted archive and manifest are the final outputs.
 
+## D3 visualizations
+
+All project visualizations are rendered with D3.js and are available as self-contained HTML files in `visuals/`:
+
+- `music-embedding-pca.html` and `music-embedding-umap.html`: two-dimensional views of the embedding space.
+- `pc-pair-explorer.html`: interactive selection of any two of the first 20 principal components.
+- `pc-library-separation.html`: distributions and separation scores for the first 20 principal components.
+- `taste-cluster-map.html`: interactive four-cluster UMAP views for each listener.
+
+Regenerate the visualizations with:
+
+```bash
+python build_pca_visual.py
+python build_pca_visual.py --umap
+python build_pc_explorer.py
+python build_pc_distributions.py
+python build_taste_clusters.py
+```
+
 ## Repository policy
 
 No audio previews are stored in this repository. The source catalog IDs, final embeddings, manifest, and generation scripts are retained so the analysis can be inspected and reproduced.
