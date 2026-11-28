@@ -45,3 +45,24 @@ python build_taste_clusters.py
 ## Repository policy
 
 No audio previews are stored in this repository. The source catalog IDs, final embeddings, manifest, and generation scripts are retained so the analysis can be inspected and reproduced.
+
+## Final analysis and presentation visuals
+
+- Open [the interactive UMAP demo](visuals/music-embedding-demo.html) in a browser. It includes Spotify energy and tempo overlays and three held-out misclassification cases. The HTML includes D3 for offline use.
+- [Slide-ready PNGs](visuals/slides/) include the UMAP library map, evaluation diagram, baseline and sensitivity comparisons, an error case, and feature alignment.
+- [Baseline metrics](analysis/logistic_results.csv) and [predictions](analysis/logistic_held_out_predictions.csv) compare Spotify audio features and final-layer MERT embeddings on the same 2,104 tracks across five primary-artist-held-out folds. The target is exclusive library membership. Shared recordings appear in exploratory views.
+- [MERT sensitivity metrics](analysis/mert_comparison_results.csv) and [predictions](analysis/mert_comparison_predictions.csv) compare layers 3, 6, 9, and 12, plus windows pooled at layer 12. All five variants use the same 2,102 tracks and the original fold assignments. Two previews were unavailable during this run.
+- [Feature alignment](analysis/spotify_mert_feature_alignment.csv) measures Spearman correlation between Spotify energy or tempo and held-out MERT decision scores.
+
+To reproduce the analysis, install the project requirements plus pandas, SciPy, and Matplotlib. Run these commands from the repo root:
+
+```sh
+python analysis/rerun_logistic.py .
+python compare_mert.py analysis/logistic_held_out_predictions.csv --cache embeddings/mert_variants
+python analysis/plot_evaluation.py analysis/logistic_results.csv --format png
+python analysis/plot_evaluation.py analysis/mert_comparison_results.csv --format png
+python analysis/plot_feature_alignment.py
+python analysis/build_umap_demo.py .
+```
+
+The MERT comparison retrieves the previews identified in the manifest and checkpoints the derived vectors. It can take several hours on CPU. Re-run the same command to resume. The demo builder generates a copy in `analysis/` and uses the D3 CDN by default. The committed copy under `visuals/` bundles D3.

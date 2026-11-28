@@ -7,3 +7,4 @@ embeddings/vectors/
 embeddings/batch.log
 embeddings/retry_errors.log
 embeddings/embedding_attempts.jsonl
+embeddings/mert_variants/
