@@ -73,7 +73,7 @@ button,select{font:inherit;background:var(--panel);color:var(--ink);border:1px s
         <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/65/0d/30/650d3045-8c3e-8d39-ec5a-47590d6ca63e/mzaf_14086237768381656737.plus.aac.p.m4a" aria-label="Preview of History"></audio></li><li><div><strong>Trouble</strong><span>Cage The Elephant</span></div>
         <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9e/77/51/9e7751f2-0b64-d150-08fe-1c5254bd73ab/mzaf_5252031636345031041.plus.aac.p.m4a" aria-label="Preview of Trouble"></audio></li><li><div><strong>Kill Bill</strong><span>SZA</span></div>
         <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/45/2b/ea/452bead6-c7f5-82d4-f5f7-ec876014b4cc/mzaf_2905911853279084717.plus.aac.p.m4a" aria-label="Preview of Kill Bill"></audio></li></ol></article></div>
-  <p class="table-note">We used the known library labels to compute one MERT centroid per library. The examples are the three closest tracks by cosine similarity, with one track per primary artist. Previews stream from iTunes.</p>
+  <p class="table-note">Each library is one group with one center, computed by averaging its normalized MERT embeddings. The songs are shown in order from closest to third closest to that center by cosine similarity. Previews stream from iTunes.</p>
 </section>
 <section class="slide" id="motivation" data-title="Motivation">
   <span class="eyebrow">Motivation</span>
