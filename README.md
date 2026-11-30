@@ -69,4 +69,4 @@ The MERT comparison retrieves the previews identified in the manifest and checkp
 
 ## Class presentation
 
-Open [presentation/index.html](presentation/index.html) in a browser to present the editable HTML deck. Use the arrow keys or the slide menu to navigate. The live UMAP demo and figures are bundled in `presentation/assets/` and work offline. Open the `presentation/` folder in VS Code to edit the deck.
+Open [presentation/index.html](presentation/index.html) in a browser to present the editable HTML deck. Use the arrow keys or the slide menu to navigate. The figures and interactive UMAP are bundled in `presentation/assets/`. Song previews stream from iTunes and require internet access. Open the `presentation/` folder in VS Code to edit the deck.

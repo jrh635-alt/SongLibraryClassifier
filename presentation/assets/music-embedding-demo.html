@@ -11,6 +11,7 @@ section p,.pca-detail{color:var(--muted-foreground)} .controls{display:flex;alig
 button,select{font:inherit;color:inherit;background:#182637;border:1px solid #526579;border-radius:6px;padding:5px 10px;cursor:pointer}
 button[aria-pressed=true]{border-color:#ffdf74;color:#ffdf74}
 .gradient::before{content:"";display:inline-block;width:92px;height:10px;margin-right:8px;background:linear-gradient(90deg,#440154,#21918c,#fde725)}
+#case-detail audio{display:block;width:min(100%,270px);height:35px;margin:6px 0 10px}
 </style><main><div id="music-embedding-umap">
   <style>
     #music-embedding-umap { width: 100%; color: var(--foreground); }
@@ -44,6 +45,7 @@ button[aria-pressed=true]{border-color:#ffdf74;color:#ffdf74}
   <section aria-labelledby="error-heading">
     <h3 id="error-heading">Held-out MERT errors</h3>
     <p>Two confident errors in opposite directions and one closer to the decision threshold. The ring marks the song. Diamonds mark its closest tracks by cosine similarity in the original MERT embeddings.</p>
+    <p>Play the selected track and any of its neighbors. Audio streams from iTunes.</p>
     <div id="case-buttons" class="controls"></div>
     <div id="case-detail" aria-live="polite"></div>
   </section>
@@ -72,6 +74,7 @@ THIS SOFTWARE.
     const labels = ['Jack', 'Sinclair', 'Shared'];
     const colors = ['var(--viz-series-1)', 'var(--viz-series-2)', 'var(--viz-series-3)'];
     const visible = new Set([0, 1, 2]);
+    const previewUrls = {"CA5KR2339011": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/8f/79/37/8f793712-df5f-e090-2444-a7cc20bea2fd/mzaf_3024046081767168349.plus.aac.p.m4a", "GBHMU1500114": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/65/0d/30/650d3045-8c3e-8d39-ec5a-47590d6ca63e/mzaf_14086237768381656737.plus.aac.p.m4a", "GBUM71111621": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/67/07/50/670750ec-42f9-fcf2-feef-9c4faa873ce8/mzaf_16864780503903222714.plus.aac.p.m4a", "GBUM71903146": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/4a/29/0f4a29c8-5d46-378d-0687-0e418c591464/mzaf_3842884680779322645.plus.aac.p.m4a", "QM24S1701050": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/06/59/09/065909f0-851a-e3c7-bfd1-d22a5a9861bc/mzaf_6370290616226053151.plus.aac.p.m4a", "QM24S1701861": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/06/59/09/065909f0-851a-e3c7-bfd1-d22a5a9861bc/mzaf_6370290616226053151.plus.aac.p.m4a", "QM24S1926721": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/95/6a/86/956a863a-b744-3767-4da5-4e937950648e/mzaf_8004251680267865142.plus.aac.p.m4a", "USAT21206701": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6b/86/81/6b868187-1d8c-a6c1-51ca-f1f0fbd4a7ac/mzaf_4398730586437868651.plus.aac.p.m4a", "USBQU1900259": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/6b/3f/ef/6b3fef7b-91a5-1328-7dd3-a43ce87abc92/mzaf_16786249372566375211.plus.aac.p.m4a", "USEE11000168": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/92/52/5e9252df-60a0-1125-a172-b815aba4d091/mzaf_2590488776063542214.plus.aac.p.m4a", "USG4X1900026": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/ae/4c/abae4c53-3257-7af7-850e-ca342b8a41b0/mzaf_12128116663265603813.plus.aac.p.m4a", "USQX91901092": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/39/38/d0/3938d07c-4379-527d-8b5e-b84afee463ab/mzaf_17978866522585786688.plus.aac.p.m4a", "USRC11502826": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9e/77/51/9e7751f2-0b64-d150-08fe-1c5254bd73ab/mzaf_5252031636345031041.plus.aac.p.m4a", "USRC12204584": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/45/2b/ea/452bead6-c7f5-82d4-f5f7-ec876014b4cc/mzaf_2905911853279084717.plus.aac.p.m4a", "USS9T1900053": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/75/f6/70/75f670b7-188c-61ee-0f55-9f29af975bba/mzaf_9123561554537984089.plus.aac.p.m4a", "USUG12402550": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/0d/5f/950d5fc4-1b36-587d-18d8-9d0321f03c50/mzaf_6013794920239683432.plus.aac.p.m4a", "USUG12506437": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/72/8c/c8/728cc889-f14c-1a38-da0a-30aee931a879/mzaf_7565881971055886681.plus.aac.p.m4a", "USUG12506438": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/80/50/2d/80502d42-542c-9f70-a86b-799940b9c146/mzaf_13450976381285110601.plus.aac.p.m4a", "USUG12506441": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8f/7c/cd/8f7ccd06-8909-9310-6b5a-1a6b07ae5122/mzaf_41081844383762923.plus.aac.p.m4a", "USUM71405260": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c5/cb/b0/c5cbb021-fb9f-1ac5-b76b-a0fda0768575/mzaf_354959443172481421.plus.aac.p.m4a", "USUM71907462": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/17/94/fe/1794feb0-e586-c439-e099-72e3448b8168/mzaf_9605973434056231649.plus.aac.p.m4a", "USUM72413906": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/6b/c1/5b6bc111-b8a4-2407-8f56-3e98147cb335/mzaf_8132358580145557126.plus.aac.p.m4a", "USUYG1237110": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/13/32/62/1332620f-af0f-d0d6-4463-26a1f3d2a7df/mzaf_7262962714939674743.plus.aac.p.m4a"};
     const cases = [{"index": 379, "artist_group": "sabrina carpenter", "predicted": "Sinclair", "confidence": 0.9999997365507189, "fold": 5, "neighbors": [[200, 0.919799268245697], [201, 0.919799268245697], [1074, 0.9165429472923279], [2166, 0.9157800674438477], [172, 0.9072336554527283]]}, {"index": 1691, "artist_group": "banks", "predicted": "Jack", "confidence": 0.9999859291366104, "fold": 3, "neighbors": [[520, 0.9560410976409912], [786, 0.9558894038200378], [380, 0.9544538855552673], [2086, 0.9540323615074158], [997, 0.953492283821106]]}, {"index": 163, "artist_group": "lana del rey", "predicted": "Jack", "confidence": 0.7477072924373297, "fold": 2, "neighbors": [[1441, 0.9610164165496826], [1397, 0.9603130221366882], [2022, 0.9598302245140076], [380, 0.9556567668914795], [1563, 0.9506011009216309]]}];
     const plot = root.querySelector('.pca-plot');
     const detail = root.querySelector('.pca-detail');
@@ -87,7 +90,29 @@ THIS SOFTWARE.
     const format = (value, digits) => value === null ? 'unavailable' : value.toFixed(digits);
     let activeCase = null;
 
+    function audioPreview(point) {
+      const url = previewUrls[point[5]];
+      if (!url) return document.createTextNode('Preview unavailable');
+      const player = document.createElement('audio');
+      player.controls = true;
+      player.preload = 'none';
+      player.src = url;
+      player.setAttribute('aria-label', `Preview of ${point[3]}`);
+      return player;
+    }
+
+    function pausePlayers(except) {
+      panel.querySelectorAll('audio').forEach(audio => {
+        if (audio !== except) audio.pause();
+      });
+    }
+    panel.addEventListener('play', event => pausePlayers(event.target), true);
+    window.addEventListener('message', event => {
+      if (event.source === window.parent && event.data === 'pause-demo-audio') pausePlayers();
+    });
+
     function selectCase(item) {
+      pausePlayers();
       activeCase = activeCase === item ? null : item;
       for (const [i, button] of Array.from(caseButtons.children).entries()) {
         button.setAttribute('aria-pressed', String(cases[i] === activeCase));
@@ -102,9 +127,10 @@ THIS SOFTWARE.
           const neighbor = points[i];
           const li = document.createElement('li');
           li.textContent = `${neighbor[3]} · ${neighbor[4]} · ${labels[neighbor[2]]} | Cosine ${similarity.toFixed(3)} · Energy ${format(neighbor[6], 2)} · Tempo ${format(neighbor[7], 1)} BPM`;
+          li.append(audioPreview(neighbor));
           list.append(li);
         }
-        panel.append(summary, list);
+        panel.append(summary, audioPreview(point), list);
       }
       draw();
     }

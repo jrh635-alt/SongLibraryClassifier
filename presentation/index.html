@@ -27,6 +27,14 @@ button,select{font:inherit;background:var(--panel);color:var(--ink);border:1px s
 @media(max-width:760px){.split{grid-template-columns:1fr}.stats,.steps{gap:10px}.bar{grid-template-columns:minmax(100px,36%) 1fr 59px}.slide{min-height:calc(100dvh - 60px)}.demo iframe{height:67vh}select{max-width:36vw}}
 @media print{body{background:#101925;print-color-adjust:exact}.slide,.slide[hidden]{display:block;page-break-after:always;min-height:0}nav,.demo iframe{display:none}.print-only{display:block!important}}
 .print-only{display:none}
+
+.listening-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(15px,4vw,56px)}
+.listening-grid article{border-top:1px solid var(--line);padding-top:15px;min-width:0}
+.listening-grid article>p{font-size:clamp(15px,1.5vw,21px);margin-top:4px}
+.listening-tracks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.listening-tracks li{display:grid;grid-template-columns:1fr minmax(130px,180px);align-items:center;gap:10px;min-width:0;font-size:clamp(13px,1.25vw,18px)}
+.listening-tracks span{display:block;color:var(--muted);font-size:.9em}.listening-tracks audio{width:100%;height:34px}
+@media(max-width:760px){.listening-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -52,6 +60,20 @@ button,select{font:inherit;background:var(--panel);color:var(--ink);border:1px s
     <div><strong class="purple">11</strong><p>Shared</p></div>
   </div>
   <p class="muted">We obtained MERT embeddings for 2,183 recordings from matched iTunes previews. Shared tracks stay on the map. The binary classifier uses exclusive tracks.</p>
+</section>
+<section class="slide" id="libraries" data-title="Meet the libraries">
+  <span class="eyebrow">Our listening libraries</span>
+  <h2>Meet Jack’s and Sinclair’s libraries</h2>
+  <div class="listening-grid"><article><h3 class="blue">Jack</h3><p class="muted">More pop in Jack’s listening mix</p>
+    <ol class="listening-tracks"><li><div><strong>hole in the bottle (ballerini)</strong><span>Kelsea Ballerini</span></div>
+        <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/75/f6/70/75f670b7-188c-61ee-0f55-9f29af975bba/mzaf_9123561554537984089.plus.aac.p.m4a" aria-label="Preview of hole in the bottle (ballerini)"></audio></li><li><div><strong>Even If It Hurts</strong><span>NERIAH</span></div>
+        <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/8f/79/37/8f793712-df5f-e090-2444-a7cc20bea2fd/mzaf_3024046081767168349.plus.aac.p.m4a" aria-label="Preview of Even If It Hurts"></audio></li><li><div><strong>The Bones</strong><span>Maren Morris &amp; Hozier</span></div>
+        <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/ae/4c/abae4c53-3257-7af7-850e-ca342b8a41b0/mzaf_12128116663265603813.plus.aac.p.m4a" aria-label="Preview of The Bones"></audio></li></ol></article><article><h3 class="orange">Sinclair</h3><p class="muted">More R&B and rap in Sinclair’s listening mix</p>
+    <ol class="listening-tracks"><li><div><strong>History</strong><span>One Direction</span></div>
+        <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/65/0d/30/650d3045-8c3e-8d39-ec5a-47590d6ca63e/mzaf_14086237768381656737.plus.aac.p.m4a" aria-label="Preview of History"></audio></li><li><div><strong>Trouble</strong><span>Cage The Elephant</span></div>
+        <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9e/77/51/9e7751f2-0b64-d150-08fe-1c5254bd73ab/mzaf_5252031636345031041.plus.aac.p.m4a" aria-label="Preview of Trouble"></audio></li><li><div><strong>Kill Bill</strong><span>SZA</span></div>
+        <audio controls preload="none" src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/45/2b/ea/452bead6-c7f5-82d4-f5f7-ec876014b4cc/mzaf_2905911853279084717.plus.aac.p.m4a" aria-label="Preview of Kill Bill"></audio></li></ol></article></div>
+  <p class="table-note">We used the known library labels to compute one MERT centroid per library. The examples are the three closest tracks by cosine similarity, with one track per primary artist. Previews stream from iTunes.</p>
 </section>
 <section class="slide" id="motivation" data-title="Motivation">
   <span class="eyebrow">Motivation</span>
@@ -112,7 +134,7 @@ button,select{font:inherit;background:var(--panel);color:var(--ink);border:1px s
 </section>
 <section class="slide demo" id="demo" data-title="Live UMAP demo">
   <h2>Live demo · Library overlap and errors</h2>
-  <p>Switch from Library to Spotify energy, then select the Sabrina Carpenter case. <a href="assets/music-embedding-demo.html" target="_blank" rel="noopener">Open demo in its own tab</a></p>
+  <p>Switch from Library to Spotify energy, then select a case. Play the selected track and a neighbor to compare them. Audio requires internet. <a href="assets/music-embedding-demo.html" target="_blank" rel="noopener">Open demo in its own tab</a></p>
   <iframe title="Interactive UMAP with Spotify overlays and three held-out error cases" src="assets/music-embedding-demo.html"></iframe>
   <img class="figure print-only" src="assets/umap-sabrina-case.png" alt="Selected Sabrina Carpenter track with all five neighbors from Sinclair’s library">
 </section>
@@ -142,10 +164,20 @@ const next = document.querySelector('#next');
 const counter = document.querySelector('#counter');
 const jump = document.querySelector('#jump');
 const fullscreen = document.querySelector('#fullscreen');
+const demoFrame = document.querySelector('#demo iframe');
 let current = 0;
+document.addEventListener('play', event => {
+  if (event.target instanceof HTMLAudioElement) {
+    document.querySelectorAll('audio').forEach(audio => {
+      if (audio !== event.target) audio.pause();
+    });
+  }
+}, true);
 
 slides.forEach((slide, i) => jump.add(new Option(slide.dataset.title, String(i))));
 function show(index, updateHash = true) {
+  document.querySelectorAll('audio').forEach(audio => audio.pause());
+  if (slides[current].id === 'demo') demoFrame.contentWindow?.postMessage('pause-demo-audio', '*');
   current = Math.max(0, Math.min(slides.length - 1, index));
   slides.forEach((slide, i) => { slide.hidden = i !== current; });
   previous.disabled = current === 0;
