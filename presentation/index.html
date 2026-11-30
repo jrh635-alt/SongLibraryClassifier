@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping Musical Taste · DS-GA 3001</title>
+<style>
+:root{color-scheme:dark;--bg:#101925;--panel:#172636;--ink:#f0f5fa;--muted:#afc1d4;--blue:#67b3ff;--orange:#ff9d73;--purple:#d2a6ff;--line:#34485e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+main{margin:auto;max-width:1500px}.slide{min-height:calc(100dvh - 58px);padding:clamp(24px,5vw,75px);align-content:center}
+.slide[hidden]{display:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,6vw,93px);line-height:1;letter-spacing:-.055em}h2{font-size:clamp(30px,4vw,61px);letter-spacing:-.045em;line-height:1.08;margin-bottom:24px}h3{font-size:clamp(20px,2.35vw,32px)}
+p,li{font-size:clamp(17px,1.85vw,27px);line-height:1.4}p+p{margin-top:14px}.muted{color:var(--muted)}.blue{color:var(--blue)}.orange{color:var(--orange)}.purple{color:var(--purple)}
+.eyebrow{display:block;color:var(--blue);font-size:14px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:16px}
+.split{display:grid;grid-template-columns:1fr 1.14fr;gap:clamp(22px,4vw,62px);align-items:center}.split img,.figure{width:100%;height:auto;display:block}
+.cover p{margin-top:24px}.cover img{border:1px solid var(--line);border-radius:14px}
+.stats,.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:26px 0}.stats div,.steps div{border-top:2px solid var(--line);padding-top:15px}.stats strong{font-size:clamp(27px,4vw,61px);display:block}
+.layers{display:flex;flex-wrap:wrap;gap:12px;margin:25px 0}.layers span{padding:10px 18px;border:1px solid var(--line);border-radius:6px}.layers .focus{border-color:var(--blue);color:var(--blue)}
+.flow{display:grid;gap:12px;margin:24px 0}.flow p{padding:13px 17px;background:var(--panel);border-left:3px solid var(--blue);margin:0}.flow p+ p{border-color:var(--orange)}
+.bars{display:grid;gap:14px;margin:22px 0}.bar{display:grid;grid-template-columns:minmax(150px,31%) 1fr 77px;align-items:center;gap:12px}.bar>span{font-size:clamp(14px,1.5vw,22px)}.track{height:22px;border-radius:4px;background:var(--panel);overflow:hidden}.track i{display:block;height:100%;width:var(--value);background:var(--bar,var(--blue))}
+.table-note{font-size:clamp(14px,1.3vw,19px);color:var(--muted);margin-top:16px}
+.figure{max-height:54vh;object-fit:contain;object-position:left center;border-radius:8px}
+.demo{padding-top:24px;padding-bottom:20px}.demo h2{margin-bottom:10px}.demo p{margin-bottom:12px}.demo iframe{width:100%;height:68vh;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.demo a,.sources a{color:var(--blue)}.sources{font-size:15px;margin-top:22px}
+nav{position:sticky;bottom:0;z-index:10;min-height:58px;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid var(--line);background:var(--bg)}
+button,select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 10px}button:disabled{opacity:.45}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#counter{font-variant-numeric:tabular-nums;color:var(--muted)} .takeaways{padding-left:1.2em}.takeaways li+li{margin-top:14px}
+@media(max-width:760px){.split{grid-template-columns:1fr}.stats,.steps{gap:10px}.bar{grid-template-columns:minmax(100px,36%) 1fr 59px}.slide{min-height:calc(100dvh - 60px)}.demo iframe{height:67vh}select{max-width:36vw}}
+@media print{body{background:#101925;print-color-adjust:exact}.slide,.slide[hidden]{display:block;page-break-after:always;min-height:0}nav,.demo iframe{display:none}.print-only{display:block!important}}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<main>
+<!-- Edit slide copy in the sections below. Each section is one slide. -->
+<section class="slide cover" id="intro" data-title="Introduction">
+  <div class="split">
+    <div><span class="eyebrow">DS-GA 3001 · December 1, 2026</span>
+      <h1>Mapping Musical Taste in Audio Embedding Space</h1>
+      <p>Can audio distinguish songs exclusive to Jack’s library from songs exclusive to Sinclair’s?</p>
+      <p class="muted">Jack Hariri &amp; Sinclair Madden</p>
+    </div>
+    <img src="assets/umap-library-map.png" alt="UMAP overview of Jack, Sinclair, and shared tracks">
+  </div>
+</section>
+<section class="slide" id="background" data-title="Background">
+  <span class="eyebrow">Background</span>
+  <h2>Two libraries and 2,383 unique recordings</h2>
+  <p>We matched tracks across the two libraries by ISRC, a recording identifier.</p>
+  <div class="stats">
+    <div><strong class="blue">1,361</strong><p>Jack only</p></div>
+    <div><strong class="orange">1,011</strong><p>Sinclair only</p></div>
+    <div><strong class="purple">11</strong><p>Shared</p></div>
+  </div>
+  <p class="muted">We obtained MERT embeddings for 2,183 recordings from matched iTunes previews. Shared tracks stay on the map. The binary classifier uses exclusive tracks.</p>
+</section>
+<section class="slide" id="motivation" data-title="Motivation">
+  <span class="eyebrow">Motivation</span>
+  <h2>What can audio tell us about our libraries?</h2>
+  <div class="steps">
+    <div><h3>Distinguish</h3><p>Can a model identify which library a track came from when it hasn’t trained on the artist?</p></div>
+    <div><h3>Compare</h3><p>Does a learned audio representation add predictive signal beyond familiar features such as energy and tempo?</p></div>
+    <div><h3>Explore</h3><p>Where do tracks from the two collections sound similar, and what do those overlaps reveal about errors?</p></div>
+  </div>
+  <p class="muted">The target is exclusive library membership. Whether either listener would like a new song remains an open question.</p>
+</section>
+<section class="slide" id="mert" data-title="What is MERT?">
+  <span class="eyebrow">Audio representation</span>
+  <h2>MERT turns a clip into numerical features</h2>
+  <p>MERT is a pretrained, self-supervised music audio model. MERT-v1-95M processes the audio through 12 Transformer layers, each producing 768 numbers per time step.</p>
+  <div class="layers" aria-label="Layers sampled from the same model"><span>Audio</span><span>Layer 3</span><span class="focus">Layer 6</span><span>Layer 9</span><span>Layer 12</span></div>
+  <p>We average over time to produce one 768-dimensional vector per track. We can take that vector from several depths in the same model.</p>
+  <div class="sources"><a href="https://huggingface.co/m-a-p/MERT-v1-95M">MERT-v1-95M model card</a> · <a href="https://arxiv.org/abs/2306.00107">Li et al., MERT</a></div>
+</section>
+<section class="slide" id="method" data-title="Data and evaluation">
+  <span class="eyebrow">Method</span>
+  <h2>Same tracks, same artist-held-out folds</h2>
+  <div class="flow">
+    <p><strong>MERT</strong> · 30-second iTunes preview → 768 audio embedding features</p>
+    <p><strong>Spotify</strong> · 12 audio features, including energy, tempo, and acousticness</p>
+  </div>
+  <p>We trained a separate logistic regression for each input on the same <strong>2,104 tracks</strong>. Each primary artist was assigned to one of five test folds. Scaling was fit inside each training fold.</p>
+  <p class="muted">Balanced accuracy averages the recall for Jack’s and Sinclair’s tracks, giving each library equal weight.</p>
+</section>
+<section class="slide" id="baseline" data-title="Spotify vs. MERT">
+  <span class="eyebrow">Baseline comparison</span>
+  <h2>MERT improved balanced accuracy by 18.5 points</h2>
+  <div class="bars" aria-label="Balanced accuracy by feature representation">
+    <div class="bar"><span>Spotify audio features</span><div class="track"><i style="--value:65.9%;--bar:var(--orange)"></i></div><strong>65.9%</strong></div>
+    <div class="bar"><span>Final-layer MERT</span><div class="track"><i style="--value:84.4%"></i></div><strong>84.4%</strong></div>
+  </div>
+  <p class="table-note">Balanced accuracy · 2,104 matched tracks · Five artist-held-out folds</p>
+  <p>ROC-AUC was <strong>0.718</strong> for Spotify and <strong>0.916</strong> for MERT.</p>
+</section>
+<section class="slide" id="sensitivity" data-title="Layer and pooling results">
+  <span class="eyebrow">MERT sensitivity</span>
+  <h2>Layer 6 led the comparison at 86.2%</h2>
+  <div class="bars" aria-label="Balanced accuracy by MERT layer and pooling">
+    <div class="bar"><span>Layer 3 · Full preview</span><div class="track"><i style="--value:84.1%;--bar:#547898"></i></div><strong>84.1%</strong></div>
+    <div class="bar"><span>Layer 6 · Full preview</span><div class="track"><i style="--value:86.2%"></i></div><strong>86.2%</strong></div>
+    <div class="bar"><span>Layer 9 · Full preview</span><div class="track"><i style="--value:85.5%;--bar:#547898"></i></div><strong>85.5%</strong></div>
+    <div class="bar"><span>Layer 12 · Full preview</span><div class="track"><i style="--value:83.9%;--bar:#547898"></i></div><strong>83.9%</strong></div>
+    <div class="bar"><span>Layer 12 · Six 5-second clips</span><div class="track"><i style="--value:82.5%;--bar:var(--orange)"></i></div><strong>82.5%</strong></div>
+  </div>
+  <p class="table-note">Balanced accuracy · 2,102 matched tracks · Same artist-held-out fold assignments</p>
+  <p>At Layer 12, embedding the full preview worked better than averaging embeddings from shorter clips.</p>
+</section>
+<section class="slide" id="alignment" data-title="Energy and tempo">
+  <span class="eyebrow">Feature alignment</span>
+  <h2>Energy aligned more closely with MERT scores</h2>
+  <img class="figure" src="assets/spotify_mert_feature_alignment.png" alt="Scatterplots of held-out scores. Overall Spearman correlation is 0.25 for energy and 0.14 for tempo.">
+  <p class="table-note">Higher scores favor Jack. Associations were modest and weakened within each actual library.</p>
+</section>
+<section class="slide demo" id="demo" data-title="Live UMAP demo">
+  <h2>Live demo · Library overlap and errors</h2>
+  <p>Switch from Library to Spotify energy, then select the Sabrina Carpenter case. <a href="assets/music-embedding-demo.html" target="_blank" rel="noopener">Open demo in its own tab</a></p>
+  <iframe title="Interactive UMAP with Spotify overlays and three held-out error cases" src="assets/music-embedding-demo.html"></iframe>
+  <img class="figure print-only" src="assets/umap-sabrina-case.png" alt="Selected Sabrina Carpenter track with all five neighbors from Sinclair’s library">
+</section>
+<section class="slide" id="conclusion" data-title="Conclusion">
+  <span class="eyebrow">Conclusion</span>
+  <h2>Audio distinguishes the libraries, and the map shows overlap</h2>
+  <ul class="takeaways">
+    <li>MERT separated our collections better than Spotify audio features on the matched baseline.</li>
+    <li>The intermediate representation at Layer 6 led the sensitivity test.</li>
+    <li>The demo puts held-out errors in context. For the Sabrina Carpenter track from Jack’s library, all five nearest MERT neighbors belong to Sinclair.</li>
+  </ul>
+  <p class="muted">This study covers two collections and short matched previews. The nearest neighbors help interpret the errors. They provide context for a classifier trained with logistic regression.</p>
+  <div class="sources"><a href="https://github.com/jrh635-alt/SongLibraryClassifier">Code, data, results, and reproducibility notes</a></div>
+</section>
+</main>
+<nav aria-label="Presentation navigation">
+  <button id="previous" type="button">← Previous</button>
+  <select id="jump" aria-label="Jump to slide"></select>
+  <span id="counter" aria-live="polite"></span>
+  <button id="next" type="button">Next →</button>
+  <button id="fullscreen" type="button">Full screen</button>
+</nav>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const counter = document.querySelector('#counter');
+const jump = document.querySelector('#jump');
+const fullscreen = document.querySelector('#fullscreen');
+let current = 0;
+
+slides.forEach((slide, i) => jump.add(new Option(slide.dataset.title, String(i))));
+function show(index, updateHash = true) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((slide, i) => { slide.hidden = i !== current; });
+  previous.disabled = current === 0;
+  next.disabled = current === slides.length - 1;
+  counter.textContent = `${current + 1} / ${slides.length}`;
+  jump.value = String(current);
+  if (updateHash) history.replaceState(null, '', '#' + slides[current].id);
+  window.scrollTo(0, 0);
+}
+function fromHash() {
+  show(Math.max(0, slides.findIndex(slide => '#' + slide.id === location.hash)), false);
+}
+previous.addEventListener('click', () => show(current - 1));
+next.addEventListener('click', () => show(current + 1));
+jump.addEventListener('change', () => show(Number(jump.value)));
+window.addEventListener('hashchange', fromHash);
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.hidden = true;
+  }
+});
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey ||
+      event.target.closest('select, button, input, textarea, a, [contenteditable]')) return;
+  const shortcuts = { ArrowRight: current + 1, PageDown: current + 1,
+                      ArrowLeft: current - 1, PageUp: current - 1,
+                      Home: 0, End: slides.length - 1 };
+  if (!Object.hasOwn(shortcuts, event.key)) return;
+  event.preventDefault();
+  show(shortcuts[event.key]);
+});
+fromHash();
+</script>
+</body>
+</html>

@@ -66,3 +66,7 @@ python analysis/build_umap_demo.py .
 ```
 
 The MERT comparison retrieves the previews identified in the manifest and checkpoints the derived vectors. It can take several hours on CPU. Re-run the same command to resume. The demo builder generates a copy in `analysis/` and uses the D3 CDN by default. The committed copy under `visuals/` bundles D3.
+
+## Class presentation
+
+Open [presentation/index.html](presentation/index.html) in a browser to present the editable HTML deck. Use the arrow keys or the slide menu to navigate. The live UMAP demo and figures are bundled in `presentation/assets/` and work offline. Open the `presentation/` folder in VS Code to edit the deck.
