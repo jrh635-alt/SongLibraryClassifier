@@ -48,9 +48,22 @@ No audio previews are stored in this repository. The source catalog IDs, final e
 
 ## Final analysis and presentation visuals
 
+### Canonical final-report evaluation
+
+The final report and presentation use the **1,837-track evaluation specified in
+[`analysis/CANONICAL_EVALUATION.md`](analysis/CANONICAL_EVALUATION.md)**. This
+is the analysis embedded in `presentation/index.html`: five shuffled folds
+grouped by artist credit, identical folds for the Spotify and MERT logistic
+regressions, and full-preview Layer 6 MERT as the headline representation.
+
+The CSVs described below were produced by later, broader reruns (2,104 tracks
+for the baseline comparison and 2,102 for the sensitivity comparison). Keep
+them as exploratory/reproducibility artifacts, but do not mix their metrics or
+counts into the final report unless the slide deck and report are both updated.
+
 - Open [the interactive UMAP demo](visuals/music-embedding-demo.html) in a browser. It includes Spotify energy and tempo overlays and three held-out misclassification cases. The HTML includes D3 for offline use.
 - [Slide-ready PNGs](visuals/slides/) include the UMAP library map, evaluation diagram, baseline and sensitivity comparisons, an error case, and feature alignment.
-- [Baseline metrics](analysis/logistic_results.csv) and [predictions](analysis/logistic_held_out_predictions.csv) compare Spotify audio features and final-layer MERT embeddings on the same 2,104 tracks across five primary-artist-held-out folds. The target is exclusive library membership. Shared recordings appear in exploratory views.
+- [Baseline metrics](analysis/logistic_results.csv) and [predictions](analysis/logistic_held_out_predictions.csv) compare Spotify audio features and final-layer MERT embeddings on the same 2,104 tracks across five primary-artist-held-out folds. These are later exploratory reruns, not the canonical final-report values.
 - [MERT sensitivity metrics](analysis/mert_comparison_results.csv) and [predictions](analysis/mert_comparison_predictions.csv) compare layers 3, 6, 9, and 12, plus windows pooled at layer 12. All five variants use the same 2,102 tracks and the original fold assignments. Two previews were unavailable during this run.
 - [Feature alignment](analysis/spotify_mert_feature_alignment.csv) measures Spearman correlation between Spotify energy or tempo and held-out MERT decision scores.
 
