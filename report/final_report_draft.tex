@@ -1,26 +1,29 @@
-\documentclass[10pt,twocolumn,letterpaper]{article}
-\usepackage[margin=0.75in]{geometry}
+\documentclass{vgtc}
+\graphicspath{{figures/}}
+\usepackage{times}
+\renewcommand*\ttdefault{txtt}
 \usepackage{amsmath,amssymb,graphicx,booktabs,float}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
+\usepackage{mathptmx}
+\onlineid{0}
+\vgtccategory{Research}
+\vgtcinsertpkg
 \setlist[itemize]{leftmargin=*,nosep,topsep=3pt}
-\setlength{\columnsep}{0.25in}
-\raggedbottom
 
-\title{Mapping Musical Taste: Visualizing Personalized Music Preferences in Audio Embedding Space}
-\author{Jack Hariri \and Sinclair Madden\\[2pt]
-\small New York University}
-\date{DS-GA 3001: Data Visualization for Machine Learning\\December 14, 2026}
+\title{Mapping Musical Taste through Personalized Audio Embedding Visualizations}
+\author{Jack Hariri \and Sinclair Madden}
+\affiliation{\scriptsize New York University}
+
+\abstract{
+We compare two personal music libraries to test how well audio features and learned embeddings distinguish the recordings each listener saved. Logistic regression models trained on the same 1,837 recordings and evaluated with the same five artist-grouped folds achieve 88.0\% balanced accuracy for MERT Layer 6 embeddings and 64.7\% for 12 Spotify audio features. UMAP, cluster profiles, and an interactive nearest-neighbor view show how recordings group within the libraries and how individual errors relate to nearby tracks. The analysis finds recurring acousticness and energy differences within both libraries while using listening examples to connect embedding structure to individual recordings.
+}
+
+\keywords{Music representation learning, personalized music collections, audio embeddings, UMAP, visual analytics.}
 
 \begin{document}
+\firstsection{Introduction}
 \maketitle
-
-\begin{abstract}
-We compare two personal music libraries to see how well audio features and learned embeddings distinguish the recordings each listener saved. We trained logistic regression on the same 1,837 recordings and evaluated both representations using the same five test splits. MERT Layer 6 embeddings achieved 88.0\% balanced accuracy, compared with 64.7\% for 12 Spotify audio features. We use UMAP, cluster profiles, and an interactive nearest-neighbor view to explore how recordings group within the libraries and to inspect individual classification errors. The cluster profiles show recurring differences in acousticness and energy within both libraries, and the listening examples connect those patterns to individual tracks.
-\end{abstract}
-
-\section{Introduction}
 
 People describe their music taste in terms such as upbeat pop, dark R\&B, acoustic indie, or energetic rock. Audio representations let us examine some of the musical differences behind those descriptions. We use our own collections to predict whether a recording appears exclusively in Jack's or Sinclair's library.
 
@@ -29,6 +32,8 @@ Our baseline uses 12 audio features computed by Spotify. These describe properti
 MERT is a pretrained music-audio model that produces a 768-dimensional embedding. It can encode combinations of musical properties that a short list of descriptors may miss. The individual dimensions are harder to interpret, so we use the Spotify features and listening examples to put parts of the embedding space in musical context. We trained the same type of logistic regression on each representation and used identical test splits to compare them.
 
 On 1,837 matched recordings, Layer 6 MERT achieved 88.0\% balanced accuracy and 0.948 ROC-AUC. The Spotify baseline achieved 64.7\% and 0.712. The visualizations show how tracks group within and across libraries, how those groups differ in familiar audio features, and what the neighbors of a misclassified song sound like. These results motivate testing whether audio embeddings could also support personalized recommendations in a larger study with direct listener feedback.
+
+Our claim is deliberately narrower than predicting whether an arbitrary person will enjoy a song. The classifier predicts \emph{exclusive library membership}, meaning that a recording appears only in Jack's or only in Sinclair's collection. Library membership is an imperfect proxy for preference, shaped by exposure, platform use, and collection history. We use that proxy because it gives us a concrete way to compare audio representations, while the visual analysis keeps the individual recordings and the limits of the label visible.
 
 \section{Related Work}
 
@@ -74,6 +79,8 @@ Final Layer 6 matched evaluation set & 1,837 \\
 \end{tabular}
 \end{table}
 
+Preview and metadata availability are part of the design, not an incidental preprocessing detail. The final sample excludes recordings without a confident public preview, complete Spotify descriptors, or a Layer 6 embedding. A 30-second preview may also omit the passage most relevant to a listener's decision to save a track. We therefore interpret the results as applying to this matched, observable subset rather than as a random sample of either full library.
+
 \section{Methods}
 
 \subsection{Representations and classifier}
@@ -110,7 +117,6 @@ We explored PCA as a linear summary of the directions of greatest variation. We 
 
 We use bar charts to compare model performance and MERT variants (Figures~\ref{fig:performance} and~\ref{fig:sensitivity}). Row-normalized confusion matrices show how well each model recognizes each library (Figure~\ref{fig:confusion}).
 
-\onecolumn
 \section{Results}
 
 \subsection{MERT improves recall for both libraries}
@@ -119,16 +125,20 @@ Figure~\ref{fig:performance} shows the matched comparison. MERT Layer 6 improves
 
 Figure~\ref{fig:confusion} shows where that improvement comes from. The Spotify baseline correctly classifies 81.8\% of Jack's tracks and 47.6\% of Sinclair's. MERT raises recall to 90.1\% for Jack and 85.9\% for Sinclair. The largest gain is on Sinclair's tracks, where the number incorrectly assigned to Jack falls from 375 to 101.
 
-\begin{figure}[H]
+This asymmetry is important. Spotify features contain useful signal, but the baseline tends to map the smaller Sinclair library into Jack's larger class. MERT improves more than aggregate accuracy. It yields a much more balanced separation across the two collections. This does not establish that MERT is universally better for music tasks or recommendation. It establishes that, for this matched dataset and shared linear probe, the learned representation contains substantially more information useful for distinguishing these two libraries.
+
+The two panels answer complementary questions and should be read together. The bar chart in Figure~\ref{fig:performance} establishes the representation-level result. MERT's improvement is visible under both a thresholded metric (balanced accuracy) and a ranking metric (ROC-AUC). The confusion matrices in Figure~\ref{fig:confusion} then show the consequence at the operating threshold. Spotify produces 1,258 correct held-out decisions, whereas MERT produces 1,625---367 additional correctly assigned recordings. That increase is not merely a by-product of correctly recognizing the larger Jack class. The Sinclair diagonal grows from 341 to 615 tracks. In other words, the MERT result makes the two libraries more distinguishable on both sides of the decision boundary.
+
+\begin{figure}[t]
 \centering
-\includegraphics[width=.92\textwidth]{figures/model-performance.pdf}
+\includegraphics[width=\columnwidth]{figures/model-performance.pdf}
 \caption{Pooled held-out performance for the two logistic regressions on the same 1,837 recordings.}
 \label{fig:performance}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[t]
 \centering
-\includegraphics[width=.78\textwidth]{figures/confusion-matrices.pdf}
+\includegraphics[width=.98\columnwidth]{figures/confusion-matrices.pdf}
 \caption{Held-out confusion matrices. Each row represents the actual library. Cells show the percentage of that row and the count in parentheses.}
 \label{fig:confusion}
 \end{figure}
@@ -137,11 +147,24 @@ Figure~\ref{fig:confusion} shows where that improvement comes from. The Spotify 
 
 With full previews, Layer 6 has the highest balanced accuracy of the four layers we tested (Figure~\ref{fig:sensitivity}). The scores range from 85.9\% at Layer 12 to 88.0\% at Layer 6. At Layer 12, the full preview scores 85.9\% versus 83.6\% for six separately encoded five-second clips. This comparison suggests that full previews can be useful even though MERT was pretrained on five-second segments. Figure~\ref{fig:transitions} shows which predictions changed from Layer 6 to Layer 12.
 
-\begin{figure}[H]
+The differences among MERT settings are modest compared with the 23.3-point gain over the Spotify baseline. Layer depth does not improve performance monotonically. The middle layer is best among those tested. We treat this as a sensitivity result rather than evidence that a particular layer encodes one identifiable musical property. Because Layer 6 was selected after these comparisons, an independent validation/test protocol would be needed to make a stronger generalization claim.
+
+Figure~\ref{fig:sensitivity} also puts the modeling choice in proportion. Changing from the weakest displayed MERT setting (Layer 12 with six clips, 83.6\%) to the selected Layer 6 full-preview setting (88.0\%) changes balanced accuracy by 4.4 points. That is meaningful for this task, but it is much smaller than the gap between MERT and Spotify. The left panel therefore supports our practical choice to pool the full preview, while the right panel cautions against describing deeper representations as automatically better. The transition view in Figure~\ref{fig:transitions} makes this tradeoff inspectable. Layer 12 recovers 104 decisions that Layer 6 misses, but loses 142 that Layer 6 gets right, for a net decline of 38 correct held-out assignments.
+
+\begin{figure}[t]
 \centering
-\includegraphics[width=.92\textwidth]{figures/mert-sensitivity.pdf}
+\includegraphics[width=\columnwidth]{figures/mert-sensitivity.pdf}
 \caption{Balanced accuracy for pooling at Layer 12 (left) and for four layers using full previews (right).}
 \label{fig:sensitivity}
+\end{figure}
+
+Figure~\ref{fig:transitions} makes the comparison at the recording level. Most predictions stay correct under both layers, which is why the two aggregate scores remain close. The crossing ribbons matter because they show that the lower Layer 12 score is not produced by the same small set of difficult songs simply remaining difficult. Rather, switching layers changes some individual assignments in both directions, with more correct Layer 6 predictions becoming wrong than incorrect predictions becoming correct. That pattern supports treating Layer 6 as the canonical run while retaining Layer 12 as a meaningful sensitivity comparison.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/layer-transitions.pdf}
+\caption{Held-out prediction status when changing from Layer 6 to Layer 12. Ribbon width represents recordings. Layer 12 corrects 104 Layer 6 errors but turns 142 Layer 6 correct predictions into errors.}
+\label{fig:transitions}
 \end{figure}
 
 \section{Visual Analysis and Discussion}
@@ -152,16 +175,22 @@ The UMAPs in Figure~\ref{fig:clusters} show where the two final-layer MERT clust
 
 The Spotify profiles in Figure~\ref{fig:profiles} show a similar pattern in both libraries. Cluster 1 has higher median energy and lower median acousticness. Cluster 2 has higher median acousticness, rising from 0.043 to 0.247 for Jack and from 0.118 to 0.426 for Sinclair. Danceability, speechiness, and valence give additional context. Listening to one track near each center makes the contrast concrete while the medians summarize the larger groups.
 
-\begin{figure}[H]
+The clusters demonstrate variation inside each collection rather than universal genres of musical taste. A representative song is a listening anchor, not a definition of a cluster or of a listener. The feature profiles help us describe the regions with familiar vocabulary, but no one Spotify descriptor fully explains either MERT cluster or the classifier's decision.
+
+The paired cluster map and profile chart are intentionally a two-step reading. Figure~\ref{fig:clusters} establishes that the groups are coherent regions in each library's embedding space; it does not say that a particular UMAP axis is ``energy'' or ``acousticness.'' Figure~\ref{fig:profiles} supplies that interpretive layer. In Jack's library, Cluster 1 has notably higher energy (about 0.74 versus 0.58), danceability (0.63 versus 0.58), and valence (0.55 versus 0.39), while Cluster 2 is more acoustic. Sinclair's profile moves in the same direction: the more acoustic cluster has lower energy, danceability, and valence. Speechiness changes little in either library, making it a useful counterexample to the idea that every familiar descriptor separates these embedding regions.
+
+The counts and shapes in Figure~\ref{fig:clusters} also matter. Jack's two clusters have 713 and 473 recordings, while Sinclair's have 403 and 315; neither split is a tiny outlier group. The circled examples were selected near the cluster centers precisely because they are better listening anchors than an extreme point. They let a viewer move from a broad distributional statement (for example, a higher-acousticness region) to a concrete record without claiming that one song is the whole cluster. Because clustering and UMAP were fit separately within each library for this figure, the panel coordinates should be compared as within-library structure, not as a common coordinate system for directly measuring the distance between Jack and Sinclair.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=.92\textwidth]{figures/library-clusters.pdf}
+\includegraphics[width=.84\textwidth]{figures/library-clusters.pdf}
 \caption{Each map shows two clusters computed separately within one library using final-layer MERT embeddings. Outlines mark the listening examples.}
 \label{fig:clusters}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[H]
+\begin{figure}[t]
 \centering
-\includegraphics[width=.92\textwidth]{figures/cluster-profiles.pdf}
+\includegraphics[width=\columnwidth]{figures/cluster-profiles.pdf}
 \caption{Median Spotify audio features for each cluster. Connected markers expose the direction and size of the median difference within each library.}
 \label{fig:profiles}
 \end{figure}
@@ -170,19 +199,25 @@ The Spotify profiles in Figure~\ref{fig:profiles} show a similar pattern in both
 
 The Layer 6 map in Figure~\ref{fig:membership-umap} shows neighborhoods dominated by either library alongside regions where they mix. Recoloring those same points in Figure~\ref{fig:feature-overlays} reveals visible structure for acousticness, danceability, and valence. Tempo has a weaker visual gradient in this projection. The overlays help describe neighborhoods, and the original embeddings retain dimensions outside this two-dimensional view.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=.41\textwidth]{figures/umap-library-membership.svg.png}
-\caption{Canonical Layer 6 UMAP of the 1,837 matched evaluation recordings. Purple circles denote Jack-only recordings and teal triangles denote Sinclair-only recordings. The map contains library-dominated regions as well as mixed neighborhoods.}
-\label{fig:membership-umap}
-\end{figure}
+UMAP is useful here because it exposes local structure, but its two displayed coordinates do not preserve every distance or direction in the original 768-dimensional space. The interface therefore computes the five nearest neighbors with cosine similarity in the original embeddings rather than treating visual proximity on the map as an exact neighbor list. A weak gradient in two dimensions also does not mean that a descriptor is absent from MERT; it may be represented through a relationship that the projection does not show.
 
-\begin{figure}[H]
+The membership view provides an important visual qualification to the classifier result. In Figure~\ref{fig:membership-umap}, the far-left region is heavily Sinclair-only, while the upper and lower-right regions contain dense Jack-only neighborhoods. Yet there are also many mixed areas in the center and along the lower portion of the map. Thus 88.0\% balanced accuracy is not evidence of two completely disjoint musical worlds. It reflects a reliable boundary in the full embedding space despite substantial local overlap---exactly the situations where the interactive neighbor view is most useful.
+
+Figure~\ref{fig:feature-overlays} asks which familiar Spotify descriptors vary coherently over the learned map. Acousticness concentrates most strongly in the lower portion of the map, while danceability changes more smoothly from the left toward the right and lower areas. Valence has a visible but less uniform pattern, with many mid-to-high values through the central mass. Tempo, by contrast, is mottled across the same geometry. This four-panel design is important because it shows three descriptors that offer a useful semantic reading of local regions and one negative case. We are not claiming that the MERT embedding is reducible to acousticness, danceability, or valence. These gradients instead provide interpretable probes of a richer representation.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=.59\textwidth]{figures/umap-spotify-overlays.svg.png}
+\includegraphics[width=.72\textwidth,trim=0 0 0 250,clip]{figures/umap-library-membership.svg.png}
+\caption{Canonical Layer 6 UMAP of the 1,837 matched evaluation recordings. Purple circles denote Jack-only recordings and teal triangles denote Sinclair-only recordings. Enlarging the map makes both library-dominated regions and mixed neighborhoods inspectable at the level of individual local groups.}
+\label{fig:membership-umap}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.66\textwidth]{figures/umap-spotify-overlays.svg.png}
 \caption{Spotify descriptors over the canonical Layer 6 UMAP. Each panel colors the same 1,837 points. Acousticness, danceability, and valence show visible spatial structure, while tempo is comparatively diffuse in the displayed projection. The overlays describe how these features vary across the map.}
 \label{fig:feature-overlays}
-\end{figure}
+\end{figure*}
 
 \subsection{Nearest neighbors give context for individual errors}
 
@@ -190,28 +225,26 @@ The interactive error view shows the held-out classifier score and the five clos
 
 For example, \textit{Dangerous Woman} by Ariana Grande belongs to Sinclair, but the model assigns it to Jack with a score above 99.9\%. All five displayed neighbors are Jack tracks. Listening to the selected track and its neighbors gives the viewer a way to assess why the prediction seems plausible. The Chelsea Cutler case illustrates the opposite pattern. The song and all five neighbors belong to Jack, yet the classifier predicts Sinclair. \textit{The Harold Song} by Kesha provides a close call with a 50.4\% score for Sinclair despite belonging to Jack. Together these examples show how the interface supports comparison between the model's prediction, the local neighborhood, and the audio itself.
 
+The case studies are qualitative diagnostics, not a representative sample of all errors. In particular, the classifier score is a model score rather than a verified calibrated probability. Their value is that they connect an aggregate error count to inspectable musical evidence in the form of a selected held-out recording, its local embedding neighborhood, interpretable descriptors, and playable previews. This also clarifies why a global logistic-regression boundary can disagree with an otherwise Jack-like or Sinclair-like local neighborhood.
+
+This final view closes the loop between the paper's aggregate and visual evidence. Figures~\ref{fig:performance}--\ref{fig:confusion} show that the linear probe usually assigns held-out recordings correctly; Figures~\ref{fig:membership-umap}--\ref{fig:feature-overlays} show the local structure and descriptor gradients around those decisions; and the error view makes a single disagreement auditable. Rather than treating a misclassification as an unexplained failure, a viewer can ask whether the track's nearest audio neighbors support the model's decision, whether it sits in a mixed part of the map, and what can actually be heard in the available previews.
+
 \subsection{Future directions}
 
 The results motivate testing audio embeddings with more listeners and explicit song ratings. That would connect the current library-membership task to individual preferences and provide a stronger basis for evaluating recommendations. A follow-up could also compare pooling strategies directly at Layer 6 and use a separate test set to check how well the selected layer generalizes. A structured viewer study could measure how the overlays and audio comparisons help users interpret errors.
+
+The next study should include more listeners and explicit positive and negative ratings, allowing shared songs and degrees of preference to be represented directly. Stricter artist-disjoint folds would further reduce identity leakage, and a systematic sample of confident and near-boundary errors could reveal whether particular audio conditions repeatedly challenge the model. Finally, the visualization itself should be evaluated. The current interface is designed to support inquiry, but a user study would be needed to establish whether it improves people’s understanding of embedding-based predictions.
 
 \section{Conclusion}
 
 MERT embeddings distinguished these two libraries more accurately than the Spotify features under the same evaluation, with the largest improvement in recall for Sinclair's tracks. The cluster profiles showed how acousticness and energy vary inside each collection, and the interactive UMAP linked model errors to nearby recordings that viewers could hear. Together, the comparison and visual analysis show how learned audio representations can help study personal music collections.
 
+They do not fully characterize musical taste. MERT distinguishes two collections under a specific operational definition, while the visualizations make the representation's internal variation, overlap, and error cases easier to inspect. That combination of a constrained predictive task and an exploratory visual workflow is the main contribution of this project.
+
 \section*{Team Contributions}
 Jack Hariri developed the initial UMAP visualization, logistic-regression analysis, and Spotify feature collection. Sinclair Madden developed the nearest-neighbor analysis and MERT layer and pooling experiments. Both authors jointly designed the study, interpreted results, built the final visualization narrative, and prepared the report and presentation.
 
 \noindent\textbf{Code, data, and results:} \url{https://github.com/jrh635-alt/SongLibraryClassifier}
-
-\appendix
-\section{Prediction transitions}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.9\textwidth]{figures/layer-transitions.pdf}
-\caption{Held-out predictions from Layer 6 to Layer 12. Ribbon width represents the number of recordings. In teal, 104 predictions become correct. In red, 142 become incorrect. The other 1,483 correct and 108 incorrect predictions keep the same status.}
-\label{fig:transitions}
-\end{figure}
 
 \begin{thebibliography}{9}
 \bibitem{mert} Y. Li et al. MERT: Acoustic Music Understanding Model with Large-Scale Self-supervised Training. \textit{International Conference on Learning Representations}, 2024. \url{https://arxiv.org/abs/2306.00107}.
