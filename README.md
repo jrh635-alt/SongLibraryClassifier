@@ -46,6 +46,25 @@ python build_taste_clusters.py
 
 No audio previews are stored in this repository. The source catalog IDs, final embeddings, manifest, and generation scripts are retained so the analysis can be inspected and reproduced.
 
+## Interactive explorer and GitHub Pages
+
+`docs/` is a static GitHub Pages site built from the canonical 1,837-recording
+UMAP map. It supports selecting any track to inspect its library membership,
+Spotify descriptors, five nearest neighbors in the original MERT embedding
+space, and an available iTunes preview. The per-track prediction panel is
+explicitly labeled as a later 2,104-track exploratory rerun; it must not be
+used to replace the canonical paper metrics.
+
+Regenerate the static site after changing the source data with:
+
+```sh
+python tools/build_explorer_site.py
+```
+
+To publish, push the repository and set GitHub Pages to deploy from the
+`main` branch's `/docs` folder. The site will then be served at the repository's
+GitHub Pages URL and can be linked from the paper.
+
 ## Final analysis and presentation visuals
 
 ### Canonical final-report evaluation
