@@ -42,9 +42,23 @@ We compare two personal music libraries to test how well audio features and lear
   \@makecaption{\figurename~\thefigure}{#1}%
 }
 \makeatother
+\makeatletter
+\newcommand{\ps@reportnumbered}{%
+  \ps@plain
+  \def\@oddfoot{\hfil\normalfont\small\thepage\hfil}%
+  \let\@evenfoot\@oddfoot
+}
+\newcommand{\ps@reportfirst}{%
+  \ps@empty
+  \let\report@titlefoot\@oddfoot
+  \def\@oddfoot{\report@titlefoot\llap{\normalfont\small\thepage}}%
+}
+\makeatother
 \begin{document}
+\pagestyle{reportnumbered}
 \firstsection{Introduction}
 \maketitle
+\thispagestyle{reportfirst}
 
 People often describe their music taste in broad terms, like upbeat pop, dark R\&B, or acoustic indie. Those descriptions reflect qualities people hear, from the pace of a track to its instruments and vocal style. We wanted to explore whether those qualities could help predict what a listener might enjoy. To build a model, we first needed to turn the sound of a recording into numbers. We compared two ways to do that and tested whether each could distinguish the songs saved by two listeners.
 
@@ -148,8 +162,9 @@ Table~\ref{tab:spotify-features} describes the 12 inputs to the Spotify baseline
 \centering
 \caption{Spotify audio features used in the classifier \cite{spotifyfeatures}.}
 \label{tab:spotify-features}
-\small
-\begin{tabular}{@{}p{.125\textwidth}p{.335\textwidth}p{.125\textwidth}p{.335\textwidth}@{}}
+\large
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{.125\textwidth}p{.335\textwidth}p{.15\textwidth}p{.31\textwidth}@{}}
 \toprule
 Feature & Description & Feature & Description \\
 \midrule
@@ -305,9 +320,13 @@ The error maps in Figure~\ref{fig:membership-umap} bring the analysis down to on
 
 \subsection{Interactive UMAP explorer}
 
-We are adapting the presentation demo into a standalone tool for exploring the two libraries. Hovering over a point reveals the track title, artist, library, and available Spotify features. A dropdown changes the map from library membership to a Spotify feature such as energy or acousticness. The error analysis controls let viewers select a held-out mistake, inspect its prediction and five nearest neighbors, and listen to available previews. The same map supports both a broad comparison of the libraries and a closer look at individual tracks.
+The Music Library Embedding Explorer turns the paper's 1,837-recording Layer 6 UMAP into a browsable map. Each mark is a recording. Purple circles identify Jack's library, and teal triangles identify Sinclair's. A viewer can start with the full map, hover to see a song's title, artist, and library, or filter the map by song or artist name. The color menu shows energy, acousticness, danceability, valence, tempo, or loudness on the same coordinates. The marker shapes keep library membership visible while the colors show how a feature varies across a neighborhood.
 
-% Add the public tool URL here once the standalone explorer is ready.
+Clicking a recording opens its detail panel and rings it on the map. The panel lists the actual library, six Spotify descriptors, and five ranked neighbors with their cosine similarity scores. Diamonds show where those neighbors fall on the map. The ranking uses the archived final-layer MERT vectors, so the order can differ from what the visible distances in the Layer 6 map suggest. Clicking a neighbor makes it the selected recording. When previews are available, the viewer can listen to the selected track and its neighbors to compare what the embedding groups together.
+
+The standalone explorer extends the walkthrough in Figure~\ref{fig:membership-umap} by letting viewers start with any recording. For example, a viewer can search for an unfamiliar track, check whether its nearby songs come mostly from one library, and listen for similarities in the vocals or arrangement. Switching to an acousticness or energy overlay can help describe the neighborhood. The detail panel also shows a predicted label, model score, and fold from the later 2,104-track exploratory rerun. These diagnostic values are labeled separately from the canonical Layer 6 results and the three held-out cases discussed in this paper.
+
+Open the \href{https://jrh635-alt.github.io/SongLibraryClassifier/}{live Music Library Embedding Explorer} or view its \href{https://github.com/jrh635-alt/SongLibraryClassifier/tree/main/docs}{source and data} on GitHub.
 
 \subsection{Qualitative evaluation of the views}
 
