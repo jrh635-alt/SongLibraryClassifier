@@ -136,7 +136,32 @@ Final Layer 6 matched evaluation set & 1,837 \\
 
 \subsection{Representations and classifier}
 
-The Spotify baseline uses tempo, danceability, time signature, energy, loudness, acousticness, speechiness, instrumentalness, liveness, key, mode, and valence. This compact set provides an interpretable comparison for the learned embedding. We use the same feature values to summarize groups of songs in the cluster analysis.
+Table~\ref{tab:spotify-features} describes the 12 inputs to the Spotify baseline. We also use these features to describe the clusters in the embedding space.
+
+\begin{table*}[!t]
+\centering
+\caption{Spotify audio features used in the classifier \cite{spotifyfeatures}.}
+\label{tab:spotify-features}
+\small
+\begin{tabular}{@{}p{.125\textwidth}p{.335\textwidth}p{.125\textwidth}p{.335\textwidth}@{}}
+\toprule
+Feature & Description & Feature & Description \\
+\midrule
+Tempo & Estimated speed in beats per minute. &
+Speechiness & Degree to which the track contains spoken words. \\
+Danceability & Suitability for dancing based on tempo, beat strength, and rhythmic regularity. &
+Instrumentalness & Estimated likelihood that the track contains no vocals. \\
+Time signature & Estimated number of beats per measure. &
+Liveness & Estimated likelihood that an audience is present. \\
+Energy & Perceived intensity and activity. &
+Key & Estimated tonic pitch class, such as C or F-sharp. \\
+Loudness & Overall track loudness in decibels. &
+Mode & Whether the track is in a major or minor mode. \\
+Acousticness & Estimated likelihood that the track is acoustic. &
+Valence & Perceived musical positivity, from somber to cheerful. \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 For MERT, we use MERT-v1-95M \cite{mertmodel} to encode each 30-second preview. Each of its 12 hidden layers yields a sequence of 768-dimensional frame representations. For a layer $\ell$ with $T_\ell$ frames, we mean-pool over time to form one song representation,
 \begin{equation}
