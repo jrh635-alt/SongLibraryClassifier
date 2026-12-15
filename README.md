@@ -1,6 +1,6 @@
 # Song Library Classifier
 
-This project compares two music libraries using audio embeddings. It creates one MERT embedding per matched iTunes preview, then stores the final embedding archive alongside the labeled song catalog.
+This project compares two music libraries using audio embeddings. It creates one MERT embedding per matched iTunes preview and stores the resulting embedding archive alongside the labeled song catalog. The submitted paper's headline results use a separately frozen 1,837-recording, Layer 6 evaluation; see [Canonical final-report evaluation](analysis/CANONICAL_EVALUATION.md) before quoting any metrics from this repository.
 
 ## Included data
 
@@ -9,7 +9,7 @@ This project compares two music libraries using audio embeddings. It creates one
 - `embeddings/song_embeddings.npz`: final MERT embeddings. The archive contains `isrc` and a `(2183, 768)` float32 embedding matrix.
 - `embeddings/song_embedding_manifest.csv`: row-level embedding status and iTunes match metadata for all 2,383 catalog records.
 
-The combined catalog has 11 exact-ISRC shared recordings. Embeddings were created for 2,183 recordings; 200 could not be embedded because the public iTunes search did not yield a confident preview match.
+The combined catalog has 11 exact-ISRC shared recordings. Embeddings were created for 2,183 recordings; 200 could not be embedded because the public iTunes search did not yield a confident preview match. This current archive supports exploration and later reruns; it is not, by itself, the frozen input snapshot for the final paper evaluation.
 
 ## Reproducing embedding generation
 
@@ -42,9 +42,9 @@ python build_pc_distributions.py
 python build_taste_clusters.py
 ```
 
-## Repository policy
+## Repository policy and reproducibility
 
-No audio previews are stored in this repository. The source catalog IDs, final embeddings, manifest, and generation scripts are retained so the analysis can be inspected and reproduced.
+No audio previews are stored in this repository. The source catalog IDs, embedding archive, manifest, and generation scripts are retained so the project can be inspected and its exploratory analyses can be reproduced. The canonical paper protocol, counts, folds, and headline metrics are preserved in [`analysis/CANONICAL_EVALUATION.md`](analysis/CANONICAL_EVALUATION.md). A byte-for-byte rerun of that 1,837-recording evaluation additionally requires the earlier Layer 6 embedding/preview snapshot and fold assignments, which are not currently checked in.
 
 ## Interactive explorer and GitHub Pages
 
